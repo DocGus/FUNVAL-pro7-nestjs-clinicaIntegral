@@ -1,3 +1,4 @@
+
 import { Module } from '@nestjs/common';
 import { AppController } from './app.controller.js';
 import { AppService } from './app.service.js';
@@ -16,7 +17,10 @@ import { CommonModule } from './common/common.module.js';
 
 @Module({
   imports: [
-    ConfigModule.forRoot({ isGlobal: true, validationSchema: environmentSchema }),
+    ConfigModule.forRoot({
+      isGlobal: true,
+      validate: (config) => environmentSchema.parse(config),
+    }),
     AuthenticationModule.forRoot(),
     AuthorizationModule.forRoot(),
     PrismaModule,
