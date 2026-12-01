@@ -1,4 +1,3 @@
-
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { Prisma } from '../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.service.js';
@@ -10,6 +9,23 @@ const dateOnly = (date: Date) => date.toISOString().slice(0, 10);
 @Injectable()
 export class PatientsService {
   constructor(private readonly prisma: PrismaService) {}
+
+  async findIdById(id: string) {
+    const patient = await this.prisma.patient.findUnique({
+      where: { id },
+      select: { id: true },
+    });
+
+    if (!patient) {
+      throw new ApiException(
+        404,
+        'PATIENT_NOT_FOUND',
+        'No se encontró el paciente.',
+      );
+    }
+
+    return patient.id;
+  }
 
   async findAll() {
     const patients = await this.prisma.patient.findMany({
@@ -88,4 +104,3 @@ export class PatientsService {
     }
   }
 }
-
