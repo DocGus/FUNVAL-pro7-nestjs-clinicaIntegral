@@ -8,7 +8,7 @@ import { DoctorsModule } from './doctors/doctors.module.js';
 import { ConfigModule } from '@nestjs/config';
 import { AuthenticationModule } from '@nestjs/authentication';
 import { AuthorizationModule } from '@nestjs/authorization';
-import { environmentSchema } from './config/environment.schema.js';
+import Joi from 'joi';
 import { AuthModule } from './auth/auth.module.js';
 import { SpecialtiesModule } from './specialties/specialties.module.js';
 import { AppointmentsModule } from './appointments/appointments.module.js';
@@ -19,7 +19,14 @@ import { CommonModule } from './common/common.module.js';
   imports: [
     ConfigModule.forRoot({
       isGlobal: true,
-      validate: (config) => environmentSchema.parse(config),
+      validationSchema: Joi.object({
+        DATABASE_URL: Joi.string().required(),
+        JWT_SECRET: Joi.string().min(10).required(),
+        PORT: Joi.number().default(3000),
+        NODE_ENV: Joi.string()
+          .valid('development', 'test', 'production')
+          .default('development'),
+      }),
     }),
     AuthenticationModule.forRoot(),
     AuthorizationModule.forRoot(),
